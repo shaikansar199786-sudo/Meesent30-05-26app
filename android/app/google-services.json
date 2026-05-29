@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1056850789517",
+    "project_id": "meesent-543b7",
+    "storage_bucket": "meesent-543b7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1056850789517:android:2a1b1a04fa3e7138db8ec4",
+        "android_client_info": {
+          "package_name": "com.messent.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxVDrFByuJkvZawdbaBGUYQNofdLVnQVc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

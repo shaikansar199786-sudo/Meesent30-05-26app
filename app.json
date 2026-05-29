@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Meesent",
+    "slug": "meesent-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#bc36ad"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.messent.app",
+      "buildNumber": "1.0.0",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow Meesent to access your photos to upload profile pictures and service images.",
+        "NSCameraUsageDescription": "Allow Meesent to use your camera to take photos for your profile and services.",
+        "NSLocationWhenInUseUsageDescription": "Allow Meesent to access your location to find nearby services."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#bc36ad"
+      },
+      "package": "com.messent.app",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "googleServicesFile": "./google-services.json"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "6065ba43-83e6-4397-8f5a-5d8c96466399"
+      }
+    }
+  }
+}
