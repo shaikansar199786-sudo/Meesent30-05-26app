@@ -6,6 +6,7 @@ export const ALL_CATEGORIES = [
     icon8: 'https://img.icons8.com/color/96/shopping-basket.png',
     subCategories: ['Movies', 'Grocery', 'Fruits', 'Vegetables', 'Milk & Dairy', 'Medicines', 'Electricians', 'Plumbers', 'AC Repair', 'Stationery', 'Milkman', 'Paperwala', 'Gardener', 'Home Cleaning', 'Pest Control', 'Carpenter', 'Painter', 'Electronics Repair', 'Gas Agency', 'Water Supply', 'Laundry', 'Security Guard', 'Pooja Needs']
   },
+  
   {
     id: 'food',
     name: 'Food',

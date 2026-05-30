@@ -332,9 +332,9 @@ export default function VendorRegistrationScreen({ navigation, route }: any) {
       } else {
         vendorData.ownerId = userId;
         vendorData.userId = userId; // Add userId field for querying user businesses
-        vendorData.status = 'active'; // Set to active for immediate global visibility
+        vendorData.status = 'pending'; // Set to pending for admin approval
         vendorData.createdAt = serverTimestamp();
-        vendorData.publiclyVisible = true; // Make business visible to all users
+        vendorData.publiclyVisible = false; // Require admin approval before making visible
 
         // Generate a unique document ID for the business
         const businessRef = doc(collection(db, 'vendors'));

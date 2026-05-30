@@ -11,6 +11,7 @@ import {
   ScrollView,
   Dimensions,
   Alert,
+  Modal,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -30,9 +31,70 @@ export default function BusinessListScreen({ route, navigation }: any) {
   const safeSubCategory = String(subCategory || '');
   const [loading, setLoading] = useState(true);
   const [businesses, setBusinesses] = useState<any[]>([]);
+  const [brands, setBrands] = useState<any[]>([]);
+  const [selectedBrand, setSelectedBrand] = useState<string>('');
+  const [showBrandModal, setShowBrandModal] = useState(false);
+  const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
+
+  const fetchBrands = async () => {
+    try {
+      console.log('Fetching brands for:', { safeCategory, safeSubCategory });
+      
+      // Try to fetch by category ID first
+      let q = query(
+        collection(db, 'brands'),
+        where('category', '==', safeCategory),
+        where('subCategory', '==', safeSubCategory)
+      );
+      
+      let querySnapshot = await getDocs(q);
+      let docs = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      
+      // If no results, try by categoryName
+      if (docs.length === 0) {
+        console.log('No brands found by category ID, trying categoryName');
+        q = query(
+          collection(db, 'brands'),
+          where('categoryName', '==', safeCategory),
+          where('subCategory', '==', safeSubCategory)
+        );
+        querySnapshot = await getDocs(q);
+        docs = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+      }
+      
+      // If still no results, try fetching all brands for debugging
+      if (docs.length === 0) {
+        console.log('No brands found by categoryName, fetching all brands for debugging');
+        q = query(collection(db, 'brands'));
+        querySnapshot = await getDocs(q);
+        const allBrands = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        console.log('All brands in database:', allBrands);
+        
+        // Filter manually by subCategory (more lenient)
+        docs = allBrands.filter(brand => 
+          brand.subCategory === safeSubCategory
+        );
+      }
+      
+      setBrands(docs);
+      console.log('Fetched brands:', docs);
+    } catch (error) {
+      console.error("Error fetching brands: ", error);
+    }
+  };
 
   useEffect(() => {
     fetchBusinesses();
+    fetchBrands();
   }, [category, subCategory]);
 
   const fetchBusinesses = async () => {
@@ -64,14 +126,15 @@ export default function BusinessListScreen({ route, navigation }: any) {
         });
         
       setBusinesses(docs);
+      setFilteredBusinesses(docs);
     } catch (error: any) {
       console.error("Error fetching businesses: ", error);
       const message = typeof error?.message === 'string' ? error.message : String(error);
       Toast.show({
         type: 'error',
         text1: 'Query Error',
-        text2: message.includes('index') 
-          ? 'Firestore index required. Check console for link.' 
+        text2: message.includes('index')
+          ? 'Firestore index required. Check console for link.'
           : message
       });
     } finally {
@@ -90,6 +153,18 @@ export default function BusinessListScreen({ route, navigation }: any) {
   const handleMapRedirect = () => {
     const defaultQuery = safeSubCategory || safeCategory || 'Businesses';
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(defaultQuery)}`);
+  };
+
+  const handleBrandSelect = (brandName: string) => {
+    setSelectedBrand(brandName);
+    setShowBrandModal(false);
+    
+    if (brandName === '') {
+      setFilteredBusinesses(businesses);
+    } else {
+      const filtered = businesses.filter((biz: any) => biz.brand === brandName);
+      setFilteredBusinesses(filtered);
+    }
   };
 
   const renderBusinessCard = ({ item }: { item: any }) => {
@@ -253,19 +328,26 @@ export default function BusinessListScreen({ route, navigation }: any) {
             <TouchableOpacity style={styles.filterDropdownButton}>
               <Text style={styles.filterDropdownText}>Rating ▾</Text>
             </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.filterDropdownButton, selectedBrand ? { backgroundColor: '#f1f5f9' } : null]}
+              onPress={() => setShowBrandModal(true)}
+            >
+              <Text style={styles.filterDropdownText}>{selectedBrand || 'Brand'} ▾</Text>
+            </TouchableOpacity>
           </ScrollView>
         </View>
 
         {/* 3. Results count */}
         <View style={styles.resultCountRow}>
-          <Text style={styles.resultCountText}>{businesses.length} Results for your search</Text>
+          <Text style={styles.resultCountText}>{filteredBusinesses.length} Results for your search</Text>
         </View>
 
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator size="large" color="#3b82f6" />
           </View>
-        ) : businesses.length === 0 ? (
+        ) : filteredBusinesses.length === 0 ? (
           <View style={styles.center}>
             <Ionicons name="business-outline" size={60} color="#cbd5e1" />
             <Text style={styles.emptyTitle}>{t('business_list.no_businesses')}</Text>
@@ -273,7 +355,7 @@ export default function BusinessListScreen({ route, navigation }: any) {
           </View>
         ) : (
           <FlatList
-            data={businesses}
+            data={filteredBusinesses}
             keyExtractor={item => item.id}
             renderItem={renderBusinessCard}
             contentContainerStyle={{ ...styles.listPadding, paddingBottom: 80 + insets.bottom }}
@@ -286,6 +368,54 @@ export default function BusinessListScreen({ route, navigation }: any) {
           <Text style={styles.floatingMapButtonText}>MAP </Text>
           <Ionicons name="map-outline" size={14} color="white" />
         </TouchableOpacity>
+
+        {/* Brand Modal */}
+        <Modal
+          visible={showBrandModal}
+          transparent={true}
+          animationType="slide"
+          onRequestClose={() => setShowBrandModal(false)}
+        >
+          <TouchableOpacity
+            style={styles.modalOverlay}
+            activeOpacity={1}
+            onPress={() => setShowBrandModal(false)}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Select Brand</Text>
+                <TouchableOpacity onPress={() => setShowBrandModal(false)}>
+                  <Ionicons name="close" size={24} color="#1e293b" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalBody}>
+                <TouchableOpacity
+                  style={[styles.brandOption, !selectedBrand && styles.brandOptionSelected]}
+                  onPress={() => handleBrandSelect('')}
+                >
+                  <Text style={[styles.brandOptionText, !selectedBrand && styles.brandOptionTextSelected]}>
+                    All Brands
+                  </Text>
+                  {!selectedBrand && <Ionicons name="checkmark" size={20} color="#3b82f6" />}
+                </TouchableOpacity>
+                
+                {brands.map((brand) => (
+                  <TouchableOpacity
+                    key={brand.id}
+                    style={[styles.brandOption, selectedBrand === brand.brandName && styles.brandOptionSelected]}
+                    onPress={() => handleBrandSelect(brand.brandName)}
+                  >
+                    <Text style={[styles.brandOptionText, selectedBrand === brand.brandName && styles.brandOptionTextSelected]}>
+                      {brand.brandName}
+                    </Text>
+                    {selectedBrand === brand.brandName && <Ionicons name="checkmark" size={20} color="#3b82f6" />}
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableOpacity>
+        </Modal>
 
       </SafeAreaView>
     </SafeAreaView>
@@ -699,5 +829,57 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     fontSize: 10,
     textTransform: 'uppercase'
-  }
+  },
+
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1e293b',
+  },
+  modalBody: {
+    padding: 20,
+  },
+  brandOption: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 8,
+    backgroundColor: '#f8fafc',
+  },
+  brandOptionSelected: {
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#3b82f6',
+  },
+  brandOptionText: {
+    fontSize: 14,
+    color: '#475569',
+    fontWeight: '500',
+  },
+  brandOptionTextSelected: {
+    color: '#3b82f6',
+    fontWeight: 'bold',
+  },
 });

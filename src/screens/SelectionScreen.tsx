@@ -180,7 +180,7 @@ export default function SelectionScreen({ navigation }: any) {
 
           {/* Man Image */}
           <Image
-            source={{ uri: 'https://img.icons8.com/color/144/businessman-pointing-left.png' }}
+  source={require('../../assets/LocalNeeds &Jobs (2).png')}
             className="absolute bottom-[-10px] right-[-10px] w-40 h-40"
             resizeMode="contain"
           />

@@ -1154,9 +1154,9 @@ export default function JobsProfileScreen({ navigation }: any) {
                   {/* Suggestions List */}
                   {pincodeSuggestions.length > 0 && (
                     <View style={styles.suggestionsContainer}>
-                      {pincodeSuggestions.map((item) => (
+                      {pincodeSuggestions.map((item, index) => (
                         <TouchableOpacity
-                          key={item.pincode}
+                          key={`${item.pincode}-${item.area}-${index}`}
                           style={styles.suggestionItem}
                           onPress={() => {
                             if (!adPincodes.includes(item.pincode)) {
@@ -1180,10 +1180,10 @@ export default function JobsProfileScreen({ navigation }: any) {
                   {adPincodes.length > 0 && (
                     <>
                       <View style={styles.chipsContainer}>
-                        {adPincodes.map((pin) => {
+                        {adPincodes.map((pin, index) => {
                           const detail = PINCODES.find(p => p.pincode === pin);
                           return (
-                            <View key={pin} style={styles.chip}>
+                            <View key={`${pin}-${index}`} style={styles.chip}>
                               <Text style={styles.chipText}>
                                 {pin} {detail ? `(${detail.city})` : ''}
                               </Text>
